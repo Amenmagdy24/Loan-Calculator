@@ -87,7 +87,7 @@ function calc(){
   $('support').previousSibling.textContent=cbk?'الكاش باك (بيتخصم من سعر السيارة)':'دعم الشركة (بيتخصم من سعر السيارة)';
   const base=Math.max(0,loan-rn-(($('feetype').value==='pct')?loan*n('fee')/100:n('fee')));
   const red=mode==='rloan'||mode==='rcar';
-  const support=cbk?base*(mode==='cb'?1-c:1)*c:loan*n('rate')/100*(red?Math.min(n('nm'),12):n('nm'))/12,fee=$('feetype').value==='pct'?loan*n('fee')/100:n('fee');
+  const support=cbk?Math.floor(base*(mode==='cb'?1-c:1)*c/100+1e-9)*100:loan*n('rate')/100*(red?Math.min(n('nm'),12):n('nm'))/12,fee=$('feetype').value==='pct'?loan*n('fee')/100:n('fee');
   const fromLoan=mode==='loan'||mode==='cb'||mode==='rloan',after=fromLoan?loan-support:loan,paid=after-rn-fee,down=price-loan-(fromLoan?0:support);
   const bad=price<loan?'القرض أكبر من سعر العربية.':down<0?'الدعم أكبر من المقدم.':paid<0?'الخصومات أكبر من القرض.':'';
   $('err').textContent=bad;
