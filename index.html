@@ -26,10 +26,15 @@ dt{color:var(--mute)}dd{margin:0;font-weight:800}
 #err{font-weight:600}
 .invoice{background:#fff7d6;color:#151a33;border:3px solid #e0a100;border-radius:20px;padding:20px;margin-bottom:12px;font-size:1.15rem;font-weight:800}
 .invoice b{display:block;font-size:2.8rem;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-weight:600}
+.bar button{font:inherit;font-weight:600;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1224;--card:#1a1e36;--ink:#eceefa;--mute:#a0a6c4;--line:#313755;--acc:#8d8bff;--heroink:#11132a}
+@media print{:root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#ccc;--acc:#3d3bd1;--heroink:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar button{display:none}body{padding:0}.card,.hero,.invoice{padding:12px}}
 </style>
 </head>
 <body>
 <main>
+<div class="bar"><span id="clock"></span><span><button type="button" id="print">🖨️ طباعة</button> <button type="button" id="theme"></button></span></div>
 <h1>حاسبة عروض 0%</h1>
 <label>نوع العرض<select id="mode"></select></label>
 <div class="grid">
@@ -87,7 +92,7 @@ function calc(){
   $('support').previousSibling.textContent=cbk?'الكاش باك (بيتخصم من سعر السيارة)':'دعم الشركة (بيتخصم من سعر السيارة)';
   const base=Math.max(0,loan-rn-(($('feetype').value==='pct')?loan*n('fee')/100:n('fee')));
   const red=mode==='rloan'||mode==='rcar';
-  const support=cbk?Math.floor(base*(mode==='cb'?1-c:1)*c/100+1e-9)*100:loan*n('rate')/100*(red?Math.min(n('nm'),12):n('nm'))/12,fee=$('feetype').value==='pct'?loan*n('fee')/100:n('fee');
+  const support=cbk?Math.floor(base*(mode==='cb'?1-c:1)*c/100+1e-9)*100:(v=>mode==='car'||mode==='rcar'?Math.floor(v/100+1e-9)*100:v)(loan*n('rate')/100*(red?Math.min(n('nm'),12):n('nm'))/12),fee=$('feetype').value==='pct'?loan*n('fee')/100:n('fee');
   const fromLoan=mode==='loan'||mode==='cb'||mode==='rloan',after=fromLoan?loan-support:loan,paid=after-rn-fee,down=price-loan-(fromLoan?0:support);
   const bad=price<loan?'القرض أكبر من سعر العربية.':down<0?'الدعم أكبر من المقدم.':paid<0?'الخصومات أكبر من القرض.':'';
   $('err').textContent=bad;
@@ -102,6 +107,15 @@ OFFERS.forEach((o,i)=>$('mode').add(new Option(o.name,i)));
 for(const k in START)$(k).value=START[k];
 function pick(){const o=OFFERS[$('mode').value];$('rate').value=o.rate;$('cb').value=o.cashback;$('nm').value=o.months;calc()}
 ids.forEach(i=>$(i).oninput=calc);$('mode').oninput=pick;pick();
+</script>
+<script>
+const root=document.documentElement,tb=document.getElementById('theme');
+function theme(t){root.dataset.theme=t;tb.textContent=t==='dark'?'☀️ خلفية بيضا':'🌙 خلفية كحلي';try{localStorage.setItem('theme',t)}catch(e){}}
+let saved='light';try{saved=localStorage.getItem('theme')||'light'}catch(e){}
+theme(saved);tb.onclick=()=>theme(root.dataset.theme==='dark'?'light':'dark');
+document.getElementById('print').onclick=()=>window.print();
+const tick=()=>document.getElementById('clock').textContent=new Date().toLocaleString('ar-EG',{dateStyle:'full',timeStyle:'short'});
+tick();setInterval(tick,1000);
 </script>
 </body>
 </html>
