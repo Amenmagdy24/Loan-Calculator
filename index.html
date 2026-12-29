@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة عرض 0% خصم من القرض</title>
+<meta name="claude:search" content="حاسبة عرض تقسيط سيارات 0% خصم من القرض. تكتب سعر العربية ومبلغ القرض ونسبة فايدة البنك والمصاريف، فتحسب دعم الشركة وصافي صرف البنك والمقدم المطلوب من العميل.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#151a33;--mute:#646b86;--line:#dde1ee;--acc:#3d3bd1;--heroink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding:24px 14px}
+main{max-width:860px;margin:auto}
+h1{margin:0 0 16px;font-size:1.7rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.card{background:var(--card);border-radius:20px;padding:20px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:12px}
+input,select{width:100%;font:inherit;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--acc)}
+.row{display:flex;gap:8px}.row select{width:auto}
+.hero{background:var(--acc);color:var(--heroink);border-radius:20px;padding:20px;margin-bottom:12px}
+.hero b{display:block;font-size:2.3rem;font-weight:800}
+dl{display:grid;grid-template-columns:1fr auto;gap:10px 8px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:800}
+#err{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>حاسبة عروض 0%</h1>
+<label>نوع العرض<select id="mode"></select></label>
+<div class="grid">
+<div class="card">
+<label>سعر العربية في عرض 0%<input id="price" type="number" value="1000000"></label>
+<label>مبلغ القرض من البنك<span class="row" style="align-items:center"><input id="loan" type="number" value="400000"><b id="pct" style="white-space:nowrap;color:var(--acc)" title="نسبة القرض من سعر العربية"></b></span></label>
+<label>فايدة البنك السنوية %<input id="rate" type="number" step="any" value="11.5"></label>
+<label>نسبة الكاش باك %<input id="cb" type="number" step="any" value="8"></label>
+<label>عدد شهور القسط<input id="nm" type="number" value="60"></label>
+<label>RN Code (مبلغ، لو موجود)<input id="rn" type="number" value="0"></label>
+<label for="fee">مصاريف إدارية (لو موجودة)</label>
+<div class="row"><input id="fee" type="number" step="any" value="0"><select id="feetype" aria-label="نوع المصاريف"><option value="pct">% من القرض</option><option value="amt">مبلغ</option></select></div>
+</div>
+<div>
+<div class="hero">دعم الشركة (بيتخصم من سعر العربية)<b id="support"></b></div>
+<div class="card"><p id="err"></p><dl>
+<dt>قسط العميل الشهري<br><small id="basis"></small></dt><dd id="emi" style="font-size:1.5rem;color:var(--acc)"></dd>
+<dt>سعر العربية بعد الدعم</dt><dd id="net"></dd>
+<dt>قيمة القرض</dt><dd id="after"></dd>
+<dt>RN Code</dt><dd id="rnv"></dd>
+<dt>المصاريف الإدارية</dt><dd id="feev"></dd>
+<dt>صافي اللي البنك بيصرفه</dt><dd id="paid"></dd>
+<dt>المقدم الأساسي</dt><dd id="down"></dd>
+<dt>إجمالي المطلوب من العميل في المقدم</dt><dd id="upfront"></dd>
+</dl></div>
+</div>
+</div>
+</main>
+<script>
+/* ================= عدّل هنا بس =================
+   كل سطر تحت = عرض. لإضافة عرض انسخ سطر، ولحذفه امسح السطر.
+   name: اسم العرض
+   type: "loan" خصم من القرض | "car" خصم من المقدم
+         "rloan"/"rcar" فائدة مخفضة (الشركة تتحمل سنة واحدة)
+         "cb"   كاش باك من التمويل | "cbd" كاش باك من المقدم
+   rate: الفايدة السنوية %
+   cashback: نسبة الكاش باك % | months: شهور القسط            */
+const OFFERS=[
+ {name:"0% خصم من القرض",           type:"loan",rate:11.5,cashback:8,months:12},
+ {name:"0% خصم من المقدم",          type:"car", rate:11.5,cashback:8,months:12},
+ {name:"كاش باك خصم من التمويل",    type:"cb",  rate:11.5,cashback:8,months:12},
+ {name:"خصم كاش باك من المقدم",     type:"cbd", rate:11.5,cashback:8,months:12},
+ {name:"فائدة مخفضة من التمويل",     type:"rloan",rate:11.5,cashback:8,months:12},
+ {name:"فائدة مخفضة من المقدم",      type:"rcar", rate:11.5,cashback:8,months:12}
+];
+/* أرقام البداية */
+const START={price:1000000,loan:400000,rn:0,fee:0};
+/* ============== نهاية الجزء القابل للتعديل ============== */
+const $=id=>document.getElementById(id),ids=['cb','mode','price','loan','rate','nm','rn','fee','feetype'];
+const money=v=>v.toLocaleString('en-US',{maximumFractionDigits:2})+' ج';
+function calc(){
+  const n=i=>Math.max(0,+$(i).value||0),price=n('price'),loan=n('loan'),rn=n('rn');
+  const mode=OFFERS[$('mode').value].type,cbk=mode==='cb'||mode==='cbd',c=n('cb')/100;
+  ['cb'].forEach(i=>$(i).parentElement.style.display=(i==='cb')===cbk?'':'none');
+  $('support').previousSibling.textContent=cbk?'الكاش باك (بيتخصم من سعر العربية)':'دعم الشركة (بيتخصم من سعر العربية)';
+  $('net').previousElementSibling.textContent=cbk?'سعر العربية بعد الكاش باك':'سعر العربية بعد الدعم';
+  const red=mode==='rloan'||mode==='rcar';
+  const support=cbk?loan*(mode==='cb'?1-c:1)*c:loan*n('rate')/100*(red?Math.min(n('nm'),12):n('nm'))/12,fee=$('feetype').value==='pct'?loan*n('fee')/100:n('fee');
+  const fromLoan=mode==='loan'||mode==='cb'||mode==='rloan',after=fromLoan?loan-support:loan,paid=after-rn-fee,down=price-loan-(fromLoan?0:support);
+  const bad=price<loan?'القرض أكبر من سعر العربية.':down<0?'الدعم أكبر من المقدم.':paid<0?'الخصومات أكبر من القرض.':'';
+  $('err').textContent=bad;
+  $('pct').textContent=price>0?(loan/price*100).toLocaleString('en-US',{maximumFractionDigits:1})+'% من السعر':'';
+  const v={support,net:price-support,after,rnv:rn,feev:fee,paid,down,upfront:down+rn+fee};
+  const m=n('nm'),free=mode==='loan',signed=free||mode==='rloan'?loan:after,im=mode==='rloan'?Math.max(0,m-12):m;
+  v.emi=m>0?signed*(free?1:1+n('rate')/100*im/12)/m:NaN;
+  $('basis').textContent=free?'من غير فايدة، على '+money(signed):(mode==='rloan'?'بفايدة بعد أول سنة، على ':'بفايدة ثابتة، على ')+money(signed);
+  for(const k in v)$(k).textContent=bad||!isFinite(v[k])?'—':money(v[k]);
+}
+OFFERS.forEach((o,i)=>$('mode').add(new Option(o.name,i)));
+for(const k in START)$(k).value=START[k];
+function pick(){const o=OFFERS[$('mode').value];$('rate').value=o.rate;$('cb').value=o.cashback;$('nm').value=o.months;calc()}
+ids.forEach(i=>$(i).oninput=calc);$('mode').oninput=pick;pick();
+</script>
+</body>
+</html>
